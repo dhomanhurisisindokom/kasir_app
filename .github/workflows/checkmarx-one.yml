@@ -1,0 +1,48 @@
+name: Checkmarx One SAST
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sast:
+    # Forked pull requests cannot access repository secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install verified Checkmarx One CLI
+        run: |
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/Checkmarx/ast-cli/releases/download/2.3.73/ast-cli_2.3.73_linux_x64.tar.gz \
+            -o "$RUNNER_TEMP/cx.tar.gz"
+          echo 'f107caba1552bde4c951eaa4a95154e32112018b9d54c23d1f60593ec60c6370  '"$RUNNER_TEMP/cx.tar.gz" | sha256sum --check --status
+          mkdir -p "$RUNNER_TEMP/checkmarx"
+          tar -xzf "$RUNNER_TEMP/cx.tar.gz" -C "$RUNNER_TEMP/checkmarx" cx
+          "$RUNNER_TEMP/checkmarx/cx" version
+
+      - name: Scan source with Checkmarx One
+        env:
+          CX_API_KEY: ${{ secrets.CX_API_KEY }}
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if [ -z "$CX_API_KEY" ]; then
+            echo 'Missing repository secret CX_API_KEY' >&2
+            exit 1
+          fi
+          "$RUNNER_TEMP/checkmarx/cx" scan create \
+            --project-name "${{ github.repository }}" \
+            --file-source . \
+            --branch "$BRANCH_NAME" \
+            --scan-types sast \
+            --sast-preset-name 'Checkmarx Default' \
+            --base-uri https://sng.ast.checkmarx.net \
+            --apikey "$CX_API_KEY"

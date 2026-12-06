@@ -216,3 +216,20 @@ Peta lengkap kerentanan, alur data berlapis, dan skenario perbandingan scan ada 
 [`SKENARIO-UJI-SAST.md`](SKENARIO-UJI-SAST.md).
 
 > Seluruh modul tambahan ini juga **sengaja rentan**. Jangan dijalankan di jaringan produksi.
+
+## CI/CD: Checkmarx One SAST
+
+`.github/workflows/checkmarx-one.yml` memindai source pada push/PR ke `main`, atau lewat
+**Actions → Checkmarx One SAST → Run workflow**. Workflow memakai CLI resmi Checkmarx One
+versi 2.3.73 dengan SHA-256 yang diverifikasi sebelum dijalankan. Hasil scan ditautkan
+di log Actions; preset `Checkmarx Default` dan scanner SAST sama dengan uji manual.
+
+Sebelum menjalankan workflow, buat **repository secret** `CX_API_KEY` dari API key
+Checkmarx One untuk tenant `sng_partners` pada **Settings → Secrets and variables → Actions**.
+Gunakan key baru khusus CI dengan akses sesempit mungkin; jangan commit key ke repo.
+Key yang pernah dikirim lewat chat untuk uji manual **harus dirotasi**, jangan dipakai
+untuk pipeline. PR dari fork tidak dijalankan karena tidak menerima repository secret.
+
+Workflow ini membuktikan integrasi GitHub Actions dan scan SAST, **bukan** PR decoration,
+SARIF ke GitHub Security, SCA, atau break-build berbasis threshold. Fitur tersebut
+memerlukan langkah dan bukti terpisah.
