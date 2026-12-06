@@ -1,4 +1,4 @@
-# 🛒 Kasir App — Deliberately Vulnerable (SAST Test Target)
+# 🛒 Kasir App — Deliberately Vulnerable (SAST Test Target).
 
 Aplikasi kasir (point-of-sale) **sederhana** yang ditulis dalam **Rust** (Axum + SQLite)
 dan **SENGAJA dibuat rentan**. Dibuat sebagai **target uji untuk tool SAST**
